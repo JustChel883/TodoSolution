@@ -34,5 +34,55 @@ namespace Todo.Core.Tests
             Assert.Single(found);
             Assert.Equal("Buy milk", found[0].Title);
         }
+
+        [Fact]
+        public void Save_And_Load_RoundTrip()
+        {
+            var path = Path.GetTempFileName();
+            try
+            {
+                var list = new TodoList();
+                list.Add("one");
+                list.Add("two").MarkDone();
+                list.Save(path);
+
+                var loaded = new TodoList();
+                loaded.Load(path);
+
+                Assert.Equal(2, loaded.Count);
+                Assert.Equal(list.Items[0].Id, loaded.Items[0].Id);
+                Assert.Equal("two", loaded.Items[1].Title);
+                Assert.True(loaded.Items[1].IsDone);
+            }
+            finally
+            {
+                File.Delete(path);
+            }
+        }
+
+        [Fact]
+        public void Load_ReplacesExistingItems()
+        {
+            var path = Path.GetTempFileName();
+            try
+            {
+                var source = new TodoList();
+                source.Add("saved");
+                source.Save(path);
+
+                var target = new TodoList();
+                target.Add("old");
+                target.Load(path);
+
+                Assert.Equal(1, target.Count);
+                Assert.Equal("saved", target.Items[0].Title);
+            }
+            finally
+            {
+                File.Delete(path);
+            }
+
+
+        }
     }
 }
